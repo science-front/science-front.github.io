@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Where each of Kerala's 30,471 polling stations of 2026 falls on a draft map of 210 assembly seats and on maps tilted to each front.">
+<title>Redrawing Kerala: polling-station explorer</title>
+<style>
+:root{color-scheme:light;--ink:#1a1a19;--soft:#5f5e58;--line:#e3e2dc;--udf:#2a78d6;--ldf:#d03b3b;--nda:#eda100}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,Segoe UI,sans-serif;color:var(--ink);background:#fff}
+main{max-width:1240px;margin:0 auto;padding:20px}
+h1{font-size:24px;margin:0}h2{font-size:17px;margin:0 0 4px}h3{font-size:15px;margin:14px 0 4px}p{margin:6px 0;max-width:80ch}
+.soft{color:var(--soft);font-size:13px}a{color:#1f5fae}
+button,select,input[type=search]{font:inherit;color:inherit;padding:6px 10px;border:1px solid var(--line);background:#fff;border-radius:6px;max-width:100%}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+:focus-visible{outline:2px solid #1f5fae;outline-offset:1px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.bar input[type=search]{flex:1 1 260px;font-size:16px}
+[hidden]{display:none!important}
+#results{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:6px}
+#results:empty{display:none}
+#results button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0}
+#results button:hover{background:#f0efe9}#results li>span{display:block;padding:8px 10px}
+#info{border:2px solid var(--ink);border-radius:8px;padding:10px 12px;margin:12px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th.l,td.l{text-align:left}th{font-size:13px;color:var(--soft);font-weight:600}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.panel canvas{width:100%;display:block;border:1px solid var(--line);border-radius:8px;background:#fafaf8;touch-action:none;cursor:grab}
+#ptabs{display:none}
+@media(max-width:860px){#grid{display:block}.panel{display:none}.panel.on{display:block}#ptabs{display:flex}}
+#tip{position:fixed;z-index:9;pointer-events:none;background:#1a1a19;color:#fff;font-size:12.5px;padding:6px 8px;border-radius:5px;max-width:260px;line-height:1.35}
+</style>
+</head>
+<body><main>
+<h1>Redrawing Kerala: where each polling station goes</h1>
+<p>Kerala's 30,471 polling stations of the 2026 assembly election, on the 210-seat draft and on the maps tilted to each front. <a id="back" href="./">Back to the maps</a></p>
+<p class="soft"><b>Read with care.</b> A working draft by an independent model, not official or proposed seats. Votes belong to the named station. Its place on the map does not come from an official source: 78% were placed by matching the building name to a 2014 list, 9% are shown at the middle of their ward or local body, and 12% were placed only by their number order, so even their local body is a guess. About 3% are in towns cut into wards and may be in a neighbouring seat on some map. Stations at one spot are fanned out slightly.</p>
+
+<div class="bar" role="group" aria-label="What to look up">
+ <button data-m="station" aria-pressed="true">Find a polling station</button>
+ <button data-m="seat" aria-pressed="false">Pick a new seat</button>
+ <button data-m="ac" aria-pressed="false">Pick one of today's seats</button>
+</div>
+<div id="p-station"><div class="bar"><input id="q" type="search" placeholder="Part of a school, place or seat name" aria-label="Search polling stations" autocomplete="off"></div><ul id="results"></ul></div>
+<div id="p-seat" class="bar" hidden><select id="smap" aria-label="Map"></select><select id="sseat" aria-label="New seat"></select></div>
+<div id="p-ac" class="bar" hidden><select id="sac" aria-label="Today's seat"></select></div>
+
+<section id="info" aria-live="polite">Loading the polling stations…</section>
+
+<div class="bar">
+ <button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button>
+ <button id="zall">All Kerala</button><button id="clear">Clear</button>
+ <label class="soft"><input type="checkbox" id="fade" checked> Fade stations whose place is approximate</label>
+</div>
+<div class="bar" id="ptabs" role="group" aria-label="Map shown"></div>
+<div id="grid"></div>
+<p class="soft">Drag to move, scroll or pinch to zoom, click a dot for its votes. Colours only keep neighbouring seats apart; they are not party colours, and the same colour is reused far away.</p>
+<h2 style="margin-top:24px">How this was made</h2>
+<ul class="soft">
+ <li>Station votes are 2026 machine votes from Form 20 (Chief Electoral Officer, Kerala), without postal votes. Seat results are those of the main page: they include postal votes and, where a town is cut into wards, share out votes partly by population. So adding up stations will not give exactly the seat result.</li>
+ <li>2021 and 2024 are left out because their booth results carry no station names.</li>
+ <li>Places: 2014 station coordinates from raphael-susewind/india-religion-politics (ODbL); booth lists of the State Election Commission; 2025 ward outlines from navaneeth001/kerala-map-data (no licence stated).</li>
+</ul>
+</main><div id="tip" hidden></div>
+<script src="booth-tool/data.js"></script>
+<script>
+(() => {
+const $=id=>document.getElementById(id), D=window.BT;
+if(!D){$('info').textContent='The station data could not be loaded. Reload the page to try again.';return}
+const FW=560,FH=950,PAL=['#1b9e77','#7570b3','#a6761d','#66a61e','#d9825f','#3b8ea5','#a06a9c','#5a5f2a'],DIM='#cfcec8',HI='#d6006c';
+const F=['UDF','LDF','NDA'],FC=['var(--udf)','var(--ldf)','var(--nda)'];
+const N=D.x.length,X=Float32Array.from(D.x,v=>v/100),Y=Float32Array.from(D.y,v=>v/100),M=D.maps,NM=M.length;
+const cap=s=>s[0].toUpperCase()+s.slice(1),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;'),num=v=>v.toLocaleString('en-IN');
+const acOf={};D.acs.forEach(a=>{acOf[a.id]=a;a.path=new Path2D(a.p)});
+if(location.protocol==='file:'||location.hostname==='localhost')$('back').href='draft-map.html';
+
+// names load only when needed
+let names=null,wait=null;
+const loadNames=()=>wait||(wait=new Promise(ok=>{const s=document.createElement('script');s.src='booth-tool/names.js';
+ s.onload=()=>{names=window.BN;ok(true)};s.onerror=()=>{wait=null;ok(false)};document.head.appendChild(s)}));
+const nameOf=i=>names?esc(names.name[i]):'Polling station';
+
+const sel={mode:'station',i:-1,map:0,seat:-1,ac:-1},view={cx:FW/2,cy:FH/2,z:1};
+$('grid').innerHTML=M.map((m,p)=>`<div class="panel${p?'':' on'}"><h2>${m.map}</h2><canvas aria-label="${m.map} map of polling stations"></canvas></div>`).join('');
+$('ptabs').innerHTML=M.map((m,p)=>`<button data-p="${p}" aria-pressed="${!p}">${m.map}</button>`).join('');
+const panels=[...document.querySelectorAll('.panel')],cvs=panels.map(p=>p.querySelector('canvas')),dims=cvs.map(()=>[0,0]);
+const chosen=()=>sel.mode==='seat'&&sel.seat>=0?i=>D.seat[sel.map][i]===sel.seat:sel.mode==='ac'&&sel.ac>=0?i=>D.ac[i]===sel.ac:null;
+const list=f=>{const r=[];for(let i=0;i<N;i++)if(f(i))r.push(i);return r};
+
+function draw(){
+ const f=chosen(),fade=$('fade').checked;
+ cvs.forEach((c,p)=>{const [w,h]=dims[p];if(!w)return;
+  const g=c.getContext('2d'),dpr=c.width/w,k=w/FW*view.z,ox=w/2-view.cx*k,oy=h/2-view.cy*k,s=Math.max(1.5,Math.min(6,k*.45));
+  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  const S=M[p].seats,own=sel.mode==='station'&&sel.i>=0?D.seat[p][sel.i]:-1,front=[];
+  const dot=(i,col,a)=>{const x=X[i]*k+ox,y=Y[i]*k+oy;if(x<-4||y<-4||x>w+4||y>h+4)return;
+   g.globalAlpha=a*(fade&&(D.q[i]<2||D.u[i]>>p&1)?.35:1);g.fillStyle=col;g.fillRect(x-s/2,y-s/2,s,s)};
+  for(let i=0;i<N;i++){const t=D.seat[p][i];
+   if(f?f(i):own>=0?t===own:false)front.push(i);
+   else if(f||own>=0)dot(i,DIM,.6);else dot(i,PAL[S[t].col],1)}
+  for(const i of front)dot(i,sel.mode==='seat'&&p===sel.map?HI:PAL[S[D.seat[p][i]].col],1);
+  g.globalAlpha=1;g.save();g.translate(ox,oy);g.scale(k,k);g.lineWidth=.7/k;g.strokeStyle='#8d8c85';
+  D.acs.forEach(a=>g.stroke(a.path));
+  if(sel.mode==='ac'&&sel.ac>=0){g.lineWidth=2/k;g.strokeStyle='#111';g.stroke(acOf[sel.ac].path)}
+  g.restore();
+  if(sel.mode==='station'&&sel.i>=0){g.lineWidth=2;g.strokeStyle='#111';g.beginPath();g.arc(X[sel.i]*k+ox,Y[sel.i]*k+oy,8,0,7);g.stroke()}
+ })}
+let raf=0;const later=()=>{raf=raf||requestAnimationFrame(()=>{raf=0;draw()})};
+function layout(){const r=devicePixelRatio||1;cvs.forEach((c,p)=>{const w=c.clientWidth;if(!w){dims[p]=[0,0];return}
+ const h=Math.round(w*FH/FW);c.style.height=h+'px';c.width=Math.round(w*r);c.height=Math.round(h*r);dims[p]=[w,h]});draw()}
+function fit(idx,z){if(!idx||!idx.length){view.cx=FW/2;view.cy=FH/2;view.z=1;return}
+ let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const i of idx){a=Math.min(a,X[i]);b=Math.min(b,Y[i]);c=Math.max(c,X[i]);d=Math.max(d,Y[i])}
+ view.cx=(a+c)/2;view.cy=(b+d)/2;view.z=z||Math.max(1,Math.min(40,.8*Math.min(FW/Math.max(c-a,12),FH/Math.max(d-b,12))))}
+
+const sw=c=>`<span class="sw" style="background:${c}"></span>`;
+const lead=v=>{const o=[0,1,2].sort((a,b)=>v[b]-v[a]),t=v.reduce((a,b)=>a+b,0);
+ return !t?'no votes':v[o[0]]===v[o[1]]?'Tie':`${sw(FC[o[0]])}${F[o[0]]} by ${(100*(v[o[0]]-v[o[1]])/t).toFixed(1)} points`};
+const tbl=(h,rows,left)=>`<div class="scroll"><table><tr>${h.map((x,j)=>`<th${left.includes(j)?' class="l"':''}>${x}</th>`).join('')}</tr>${rows.map(r=>'<tr>'+r.map((x,j)=>`<td${left.includes(j)?' class="l"':''}>${x}</td>`).join('')+'</tr>').join('')}</table></div>`;
+const split=(idx,p)=>{const m=new Map();idx.forEach(i=>m.set(D.seat[p][i],(m.get(D.seat[p][i])||0)+1));
+ return [...m].sort((a,b)=>b[1]-a[1]).map(([s,n])=>{const t=M[p].seats[s];return [sw(PAL[t.col])+t.label,n,Math.round(100*n/idx.length)+'%',t.n,lead(t.v)]})};
+const splits=(idx,skip)=>M.map((m,p)=>p===skip?'':`<h3>${m.map}</h3>`+tbl(['New seat','Of these stations','Share','All its stations','Seat result, 2026'],split(idx,p),[0,4])).join('');
+const placeText=['placed only by its number order (its local body is a guess)','shown at the middle of its ward or local body','placed by building name'];
+
+function info(){
+ const el=$('info'),f=chosen();
+ if(sel.mode==='station'&&sel.i>=0){const i=sel.i,a=acOf[D.ac[i]],v=D.v[i],t=v.reduce((x,y)=>x+y,0);
+  el.innerHTML=`<h2>${nameOf(i)}</h2><p class="soft">Booth ${D.no[i]}, ${a.name} (${cap(a.d)})${names?', in '+esc(names.lbs[names.lb[i]]):''}. Position: ${placeText[D.q[i]]}.</p>`+
+   tbl([...F,'Others','Total','Ahead'],[[...v.map(x=>`${num(x)} (${t?(100*x/t).toFixed(0):0}%)`),num(t),lead(v)]],[5])+
+   tbl(['Map','Seat it falls in','Reserved','Seat result, 2026'],M.map((m,p)=>{const s=m.seats[D.seat[p][i]];return [m.map,sw(PAL[s.col])+s.label+(D.u[i]>>p&1?' <span class="soft">(not certain)</span>':''),s.res||'–',lead(s.v)]}),[0,1,3])}
+ else if(sel.mode==='seat'&&f){const s=M[sel.map].seats[sel.seat],idx=list(f),t=s.v.reduce((x,y)=>x+y,0);
+  el.innerHTML=`<h2>${s.label}${s.res?' ('+s.res+')':''}</h2><p class="soft">${M[sel.map].map} map, ${cap(s.d)} district, ${s.n} polling stations. Pink on its own map; on the others, the same stations take the colour of the seat they fall in.</p>`+
+   (()=>{const b=[0,0,0,0];idx.forEach(i=>D.v[i].forEach((x,k)=>b[k]+=x));const bt=b.reduce((x,y)=>x+y,0),top=v=>v.indexOf(Math.max(...v.slice(0,3)));
+    const row=(n,v,t)=>[n,...v.map(x=>(100*x/t).toFixed(1)+'%'),num(t),lead(v)],gap=Math.abs(bt/t-1);
+    return tbl(['2026 votes',...F,'Others','Total','Result'],[row('Main page estimate',s.v,t),row('Adding up these stations',b,bt)],[0,6])+
+     (top(b)!==top(s.v)||gap>.1?`<p><b>Uncertain:</b> the two counts ${top(b)!==top(s.v)?'give different winners':'differ by '+Math.round(100*gap)+'% in total votes'}. ${s.units.some(u=>u[2]<u[3])?'This seat has part of a town cut into wards, where it is not known exactly which voters each station serves.':'The seat is nearly tied, and only the main page estimate includes postal votes.'}</p>`:'')})()+
+   `<p><b>Made from today's:</b> ${s.org.map(o=>o[0]+' '+o[1]+'%').join(', ')} <span class="soft">(share of this seat's people)</span></p>`+
+   `<p><b>Stations by local body:</b> ${s.units.map(u=>`${u[0]}${u[1]==='Grama Panchayat'?'':' ('+u[1].toLowerCase()+')'} ${u[2]}${u[2]<u[3]?' of '+u[3]:''}`).join(', ')}</p>`+
+   `<details><summary>The same stations on the other maps</summary>${splits(idx,sel.map)}</details>`}
+ else if(sel.mode==='ac'&&f){const a=acOf[sel.ac],idx=list(f);
+  el.innerHTML=`<h2>${a.name}${a.res?' ('+a.res+')':''}, today</h2><p class="soft">${cap(a.d)} district, ${idx.length} polling stations. Where they go:</p>`+splits(idx,-1)}
+ else el.textContent='Nothing selected. Search for a polling station, pick a seat, or click a dot.'}
+
+function refresh(){const f=chosen();fit(f?list(f):sel.mode==='station'&&sel.i>=0?[sel.i]:null,sel.mode==='station'&&sel.i>=0?12:0);info();draw()}
+function mode(m){sel.mode=m;document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+ ['station','seat','ac'].forEach(k=>$('p-'+k).hidden=k!==m)}
+function show(p){[...$('ptabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===p));panels.forEach((x,j)=>x.classList.toggle('on',j===p));layout()}
+function pickSeat(){sel.map=+$('smap').value;sel.seat=+$('sseat').value;show(sel.map);refresh()}
+function fillSeats(){const by={};M[+$('smap').value].seats.forEach((s,i)=>(by[s.d]=by[s.d]||[]).push(`<option value="${i}">${s.label}</option>`));
+ $('sseat').innerHTML=Object.keys(by).map(d=>`<optgroup label="${cap(d)}">${by[d].join('')}</optgroup>`).join('')}
+async function pickStation(i,zoom){sel.i=i;mode('station');zoom?refresh():(info(),draw());if(!names&&await loadNames()&&sel.i===i)info()}
+
+$('smap').innerHTML=M.map((m,p)=>`<option value="${p}">${m.map}</option>`).join('');fillSeats();
+{const by={};D.acs.forEach(a=>(by[a.d]=by[a.d]||[]).push(`<option value="${a.id}">${a.id}. ${a.name}</option>`));
+ $('sac').innerHTML=Object.keys(by).map(d=>`<optgroup label="${cap(d)}">${by[d].join('')}</optgroup>`).join('')}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode(b.dataset.m);if(b.dataset.m==='seat')pickSeat();else if(b.dataset.m==='ac'){sel.ac=+$('sac').value;refresh()}else refresh()});
+$('smap').onchange=()=>{fillSeats();pickSeat()};$('sseat').onchange=pickSeat;$('sac').onchange=()=>{sel.ac=+$('sac').value;refresh()};
+$('ptabs').onclick=e=>{if(e.target.dataset.p)show(+e.target.dataset.p)};
+$('fade').onchange=draw;$('zall').onclick=()=>{fit();draw()};
+$('clear').onclick=()=>{sel.i=sel.seat=sel.ac=-1;$('q').value='';$('results').innerHTML='';mode('station');refresh()};
+const zoom=k=>{view.z=Math.max(1,Math.min(80,view.z*k));later()};$('zin').onclick=()=>zoom(1.6);$('zout').onclick=()=>zoom(1/1.6);
+
+let timer=0;$('q').oninput=()=>{clearTimeout(timer);timer=setTimeout(async()=>{
+ const text=$('q').value.trim().toLowerCase(),ul=$('results');if(text.length<3){ul.innerHTML='';return}
+ if(!names)ul.innerHTML='<li><span>Loading names…</span></li>';
+ if(!await loadNames()){ul.innerHTML='<li><span>Could not load the station names. Check the connection and type again.</span></li>';return}
+ if($('q').value.trim().toLowerCase()!==text)return;
+ const w=text.split(/\s+/),out=[];let n=0;
+ for(let i=0;i<N;i++){const t=(names.name[i]+' '+names.lbs[names.lb[i]]+' '+acOf[D.ac[i]].name).toLowerCase();if(w.every(x=>t.includes(x))&&n++<60)out.push(i)}
+ ul.innerHTML=n?(n>60?`<li><span class="soft">${num(n)} matches; the first 60 are shown. Add a word to narrow it.</span></li>`:'')+out.map(i=>`<li><button data-i="${i}">${nameOf(i)} <span class="soft">Booth ${D.no[i]}, ${acOf[D.ac[i]].name}</span></button></li>`).join(''):'<li><span>No station matches. Try a shorter part of the name.</span></li>'},200)};
+$('results').onclick=e=>{const b=e.target.closest('[data-i]');if(b){$('results').innerHTML='';pickStation(+b.dataset.i,true)}};
+
+// hover, drag, pinch, wheel
+const CELL=6,bins=new Map();for(let i=0;i<N;i++){const k=Math.floor(X[i]/CELL)*1e4+Math.floor(Y[i]/CELL);(bins.get(k)||bins.set(k,[]).get(k)).push(i)}
+function near(p,mx,my){const [w,h]=dims[p],k=w/FW*view.z,x=(mx-w/2)/k+view.cx,y=(my-h/2)/k+view.cy,r=10/k;let best=-1,bd=r*r;
+ for(let a=Math.floor((x-r)/CELL);a<=Math.floor((x+r)/CELL);a++)for(let b=Math.floor((y-r)/CELL);b<=Math.floor((y+r)/CELL);b++)
+  for(const i of bins.get(a*1e4+b)||[]){const d=(X[i]-x)**2+(Y[i]-y)**2;if(d<bd){bd=d;best=i}}return best}
+const pts=new Map();let moved=0,gap=0;
+cvs.forEach((c,p)=>{const at=e=>{const r=c.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1)moved=0;gap=0;$('tip').hidden=true};
+ c.onpointermove=e=>{const o=pts.get(e.pointerId);
+  if(o){pts.set(e.pointerId,[e.clientX,e.clientY]);
+   if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)zoom(d/gap);gap=d;moved=99}
+   else{const k=dims[p][0]/FW*view.z,dx=e.clientX-o[0],dy=e.clientY-o[1];moved+=Math.abs(dx)+Math.abs(dy);view.cx-=dx/k;view.cy-=dy/k;later()}
+   return}
+  const i=near(p,...at(e)),t=$('tip');if(i<0){t.hidden=true;return}
+  if(!names)loadNames();
+  t.innerHTML=`<b>${nameOf(i)}</b><br>Booth ${D.no[i]}, ${acOf[D.ac[i]].name}<br>${M[p].map}: ${M[p].seats[D.seat[p][i]].label}`;
+  t.style.left=Math.min(innerWidth-270,e.clientX+12)+'px';t.style.top=e.clientY+14+'px';t.hidden=false};
+ c.onpointerup=e=>{const tap=pts.size===1&&moved<6;pts.delete(e.pointerId);gap=0;if(tap){const i=near(p,...at(e));if(i>=0)pickStation(i,false)}};
+ c.onpointercancel=e=>{pts.delete(e.pointerId);gap=0};c.onpointerleave=()=>{$('tip').hidden=true};
+ c.addEventListener('wheel',e=>{e.preventDefault();const [mx,my]=at(e),[w,h]=dims[p],k=w/FW*view.z,x=(mx-w/2)/k+view.cx,y=(my-h/2)/k+view.cy;
+  view.z=Math.max(1,Math.min(80,view.z*(e.deltaY<0?1.25:.8)));const n=w/FW*view.z;view.cx=x-(mx-w/2)/n;view.cy=y-(my-h/2)/n;later()},{passive:false})});
+addEventListener('resize',layout);
+info();layout();
+})();
+</script></body></html>
