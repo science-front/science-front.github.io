@@ -33,17 +33,21 @@ th.l,td.l{text-align:left}th{font-size:13px;color:var(--soft);font-weight:600}
 #ptabs{display:none}
 @media(max-width:860px){#grid{display:block}.panel{display:none}.panel.on{display:block}#ptabs{display:flex}}
 #tip{position:fixed;z-index:9;pointer-events:none;background:#1a1a19;color:#fff;font-size:12.5px;padding:6px 8px;border-radius:5px;max-width:260px;line-height:1.35}
+.lang{display:flex;gap:6px;justify-content:flex-end;margin:0 0 10px}
+html[lang=ml] body{line-height:1.7;font-family:"Noto Sans Malayalam","Nirmala UI","Malayalam Sangam MN",Manjari,Kartika,system-ui,sans-serif}
+html[lang=ml] h1{line-height:1.45;font-size:22px}html[lang=ml] :is(h2,h3){line-height:1.5}
 </style>
 </head>
 <body><main>
-<h1>Redrawing Kerala: where each polling station goes</h1>
-<p>Kerala's 30,471 polling stations of the 2026 assembly election, on the 210-seat draft and on the maps tilted to each front. <a id="back" href="./">Back to the maps</a></p>
-<p class="soft"><b>Read with care.</b> A working draft by an independent model, not official or proposed seats. Votes belong to the named station. Its place on the map does not come from an official source: 78% were placed by matching the building name to a 2014 list, 9% are shown at the middle of their ward or local body, and 12% were placed only by their number order, so even their local body is a guess. About 3% are in towns cut into wards and may be in a neighbouring seat on some map. Stations at one spot are fanned out slightly.</p>
+<div class="lang" role="group" aria-label="Language / ഭാഷ"><button data-lang="en" lang="en">English</button><button data-lang="ml" lang="ml">മലയാളം</button></div>
+<h1 data-t="h1">Redrawing Kerala: where each polling station goes</h1>
+<p data-t="intro">Kerala's 30,471 polling stations of the 2026 assembly election, on the 210-seat draft and on the maps tilted to each front. <a id="back" href="./">Back to the maps</a></p>
+<p class="soft" data-t="care"><b>Read with care.</b> A working draft by an independent model, not official or proposed seats. Votes belong to the named station. Its place on the map does not come from an official source: 78% were placed by matching the building name to a 2014 list, 9% are shown at the middle of their ward or local body, and 12% were placed only by their number order, so even their local body is a guess. About 3% are in towns cut into wards and may be in a neighbouring seat on some map. Stations at one spot are fanned out slightly.</p>
 
 <div class="bar" role="group" aria-label="What to look up">
- <button data-m="station" aria-pressed="true">Find a polling station</button>
- <button data-m="seat" aria-pressed="false">Pick a new seat</button>
- <button data-m="ac" aria-pressed="false">Pick one of today's seats</button>
+ <button data-m="station" aria-pressed="true" data-t="m_station">Find a polling station</button>
+ <button data-m="seat" aria-pressed="false" data-t="m_seat">Pick a new seat</button>
+ <button data-m="ac" aria-pressed="false" data-t="m_ac">Pick one of today's seats</button>
 </div>
 <div id="p-station"><div class="bar"><input id="q" type="search" placeholder="Part of a school, place or seat name" aria-label="Search polling stations" autocomplete="off"></div><ul id="results"></ul></div>
 <div id="p-seat" class="bar" hidden><select id="smap" aria-label="Map"></select><select id="sseat" aria-label="New seat"></select></div>
@@ -53,40 +57,50 @@ th.l,td.l{text-align:left}th{font-size:13px;color:var(--soft);font-weight:600}
 
 <div class="bar">
  <button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button>
- <button id="zall">All Kerala</button><button id="clear">Clear</button>
- <label class="soft"><input type="checkbox" id="fade" checked> Fade stations whose place is approximate</label>
+ <button id="zall" data-t="zall">All Kerala</button><button id="clear" data-t="clear">Clear</button>
+ <label class="soft"><input type="checkbox" id="fade" checked> <span data-t="fade">Fade stations whose place is approximate</span></label>
 </div>
 <div class="bar" id="ptabs" role="group" aria-label="Map shown"></div>
 <div id="grid"></div>
-<p class="soft">Drag to move, scroll or pinch to zoom, click a dot for its votes. Colours only keep neighbouring seats apart; they are not party colours, and the same colour is reused far away.</p>
-<h2 style="margin-top:24px">How this was made</h2>
+<p class="soft" data-t="hint">Drag to move, scroll or pinch to zoom, click a dot for its votes. Colours only keep neighbouring seats apart; they are not party colours, and the same colour is reused far away.</p>
+<h2 style="margin-top:24px" data-t="h_how">How this was made</h2>
 <ul class="soft">
- <li>Station votes are 2026 machine votes from Form 20 (Chief Electoral Officer, Kerala), without postal votes. Seat results are those of the main page: they include postal votes and, where a town is cut into wards, share out votes partly by population. So adding up stations will not give exactly the seat result.</li>
- <li>2021 and 2024 are left out because their booth results carry no station names.</li>
- <li>Places: 2014 station coordinates from raphael-susewind/india-religion-politics (ODbL); booth lists of the State Election Commission; 2025 ward outlines from navaneeth001/kerala-map-data (no licence stated).</li>
+ <li data-t="n1">Station votes are 2026 machine votes from Form 20 (Chief Electoral Officer, Kerala), without postal votes. Seat results are those of the main page: they include postal votes and, where a town is cut into wards, share out votes partly by population. So adding up stations will not give exactly the seat result.</li>
+ <li data-t="n2">2021 and 2024 are left out because their booth results carry no station names.</li>
+ <li data-t="n3">Places: 2014 station coordinates from raphael-susewind/india-religion-politics (ODbL); booth lists of the State Election Commission; 2025 ward outlines from navaneeth001/kerala-map-data (no licence stated).</li>
 </ul>
 </main><div id="tip" hidden></div>
 <script src="booth-tool/data.js"></script>
+<script src="booth-tool/malayalam.js"></script>
 <script>
 (() => {
-const $=id=>document.getElementById(id), D=window.BT;
-if(!D){$('info').textContent='The station data could not be loaded. Reload the page to try again.';return}
+const $=id=>document.getElementById(id), D=window.BT,ML=window.BML;
+// language: ?lang=ml or ?lang=en, else the reader's last choice (shared with the main page), else English
+let lang=new URLSearchParams(location.search).get('lang');
+if(lang!=='ml'&&lang!=='en')try{lang=localStorage.getItem('rkl-lang')}catch(e){}
+if(lang!=='ml'||!ML)lang='en';
+if(!ML)document.querySelector('.lang').hidden=true;
+const L=(en,ml)=>lang==='ml'?ml:en;
+if(!D){$('info').textContent=L('The station data could not be loaded. Reload the page to try again.','ബൂത്തുകളുടെ വിവരം ലഭ്യമാക്കാനായില്ല. പേജ് വീണ്ടും തുറന്നു നോക്കുക.');return}
 const FW=560,FH=950,PAL=['#1b9e77','#7570b3','#a6761d','#66a61e','#d9825f','#3b8ea5','#a06a9c','#5a5f2a'],DIM='#cfcec8',HI='#d6006c';
 const F=['UDF','LDF','NDA'],FC=['var(--udf)','var(--ldf)','var(--nda)'];
 const N=D.x.length,X=Float32Array.from(D.x,v=>v/100),Y=Float32Array.from(D.y,v=>v/100),M=D.maps,NM=M.length;
-const cap=s=>s[0].toUpperCase()+s.slice(1),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;'),num=v=>v.toLocaleString('en-IN');
+const cap=d=>L(d[0].toUpperCase()+d.slice(1),ML?.district[d]),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;'),num=v=>v.toLocaleString('en-IN');
+const seatName=n=>L(n,ML?.seat[n]),body=n=>L(n,ML?.body[n]),resName=r=>L(r,{SC:'എസ്‌സി',ST:'എസ്‌ടി'}[r]);
+const FM=['യുഡിഎഫ്','എൽഡിഎഫ്','എൻഡിഎ'],front=k=>L(F[k],FM[k]),fronts=()=>[0,1,2].map(front);
+const mapName=p=>L(M[p].map,['കരട്','യുഡിഎഫിന് അനുകൂലം','എൽഡിഎഫിന് അനുകൂലം','എൻഡിഎയ്ക്ക് അനുകൂലം'][p]);
+const label=n=>{const m=/^(.*) \((.+?) (\d+)(-new)?\)$/.exec(n);return L(n,m&&ML?`${ML.seat[m[1]]} (${ML.district[m[2].toLowerCase()]} ${m[3]}${m[4]?', പുതിയത്':''})`:n)};
 const acOf={};D.acs.forEach(a=>{acOf[a.id]=a;a.path=new Path2D(a.p)});
-if(location.protocol==='file:'||location.hostname==='localhost')$('back').href='draft-map.html';
 
 // names load only when needed
 let names=null,wait=null;
 const loadNames=()=>wait||(wait=new Promise(ok=>{const s=document.createElement('script');s.src='booth-tool/names.js';
  s.onload=()=>{names=window.BN;ok(true)};s.onerror=()=>{wait=null;ok(false)};document.head.appendChild(s)}));
-const nameOf=i=>names?esc(names.name[i]):'Polling station';
+const nameOf=i=>names?esc(names.name[i]):L('Polling station','പോളിങ് ബൂത്ത്');
 
 const sel={mode:'station',i:-1,map:0,seat:-1,ac:-1},view={cx:FW/2,cy:FH/2,z:1};
-$('grid').innerHTML=M.map((m,p)=>`<div class="panel${p?'':' on'}"><h2>${m.map}</h2><canvas aria-label="${m.map} map of polling stations"></canvas></div>`).join('');
-$('ptabs').innerHTML=M.map((m,p)=>`<button data-p="${p}" aria-pressed="${!p}">${m.map}</button>`).join('');
+$('grid').innerHTML=M.map((m,p)=>`<div class="panel${p?'':' on'}"><h2></h2><canvas></canvas></div>`).join('');
+$('ptabs').innerHTML=M.map((m,p)=>`<button data-p="${p}" aria-pressed="${!p}"></button>`).join('');
 const panels=[...document.querySelectorAll('.panel')],cvs=panels.map(p=>p.querySelector('canvas')),dims=cvs.map(()=>[0,0]);
 const chosen=()=>sel.mode==='seat'&&sel.seat>=0?i=>D.seat[sel.map][i]===sel.seat:sel.mode==='ac'&&sel.ac>=0?i=>D.ac[i]===sel.ac:null;
 const list=f=>{const r=[];for(let i=0;i<N;i++)if(f(i))r.push(i);return r};
@@ -118,44 +132,60 @@ function fit(idx,z){if(!idx||!idx.length){view.cx=FW/2;view.cy=FH/2;view.z=1;ret
 
 const sw=c=>`<span class="sw" style="background:${c}"></span>`;
 const lead=v=>{const o=[0,1,2].sort((a,b)=>v[b]-v[a]),t=v.reduce((a,b)=>a+b,0);
- return !t?'no votes':v[o[0]]===v[o[1]]?'Tie':`${sw(FC[o[0]])}${F[o[0]]} by ${(100*(v[o[0]]-v[o[1]])/t).toFixed(1)} points`};
+ return !t?L('no votes','വോട്ടില്ല'):v[o[0]]===v[o[1]]?L('Tie','തുല്യം'):`${sw(FC[o[0]])}${front(o[0])} ${(x=>L(`by ${x} points`,`${x} പോയിന്റിന്`))((100*(v[o[0]]-v[o[1]])/t).toFixed(1))}`};
 const tbl=(h,rows,left)=>`<div class="scroll"><table><tr>${h.map((x,j)=>`<th${left.includes(j)?' class="l"':''}>${x}</th>`).join('')}</tr>${rows.map(r=>'<tr>'+r.map((x,j)=>`<td${left.includes(j)?' class="l"':''}>${x}</td>`).join('')+'</tr>').join('')}</table></div>`;
 const split=(idx,p)=>{const m=new Map();idx.forEach(i=>m.set(D.seat[p][i],(m.get(D.seat[p][i])||0)+1));
- return [...m].sort((a,b)=>b[1]-a[1]).map(([s,n])=>{const t=M[p].seats[s];return [sw(PAL[t.col])+t.label,n,Math.round(100*n/idx.length)+'%',t.n,lead(t.v)]})};
-const splits=(idx,skip)=>M.map((m,p)=>p===skip?'':`<h3>${m.map}</h3>`+tbl(['New seat','Of these stations','Share','All its stations','Seat result, 2026'],split(idx,p),[0,4])).join('');
-const placeText=['placed only by its number order (its local body is a guess)','shown at the middle of its ward or local body','placed by building name'];
+ return [...m].sort((a,b)=>b[1]-a[1]).map(([s,n])=>{const t=M[p].seats[s];return [sw(PAL[t.col])+label(t.label),n,Math.round(100*n/idx.length)+'%',t.n,lead(t.v)]})};
+const splits=(idx,skip)=>M.map((m,p)=>p===skip?'':`<h3>${mapName(p)}</h3>`+tbl(L(['New seat','Of these stations','Share','All its stations','Seat result, 2026'],['പുതിയ സീറ്റ്','ഇവയിൽ എത്ര ബൂത്ത്','പങ്ക്','സീറ്റിലെ ആകെ ബൂത്ത്','സീറ്റിന്റെ ഫലം, 2026']),split(idx,p),[0,4])).join('');
+const placeText=q=>L(['placed only by its number order (its local body is a guess)','shown at the middle of its ward or local body','placed by building name'],['ബൂത്ത് നമ്പറിന്റെ ക്രമം മാത്രം നോക്കി വച്ചത് (തദ്ദേശ സ്ഥാപനം ഒരു ഊഹമാണ്)','വാർഡിന്റെയോ തദ്ദേശ സ്ഥാപനത്തിന്റെയോ നടുവിൽ കാണിക്കുന്നു','കെട്ടിടത്തിന്റെ പേരു നോക്കി കണ്ടെത്തിയത്'])[q];
 
 function info(){
  const el=$('info'),f=chosen();
  if(sel.mode==='station'&&sel.i>=0){const i=sel.i,a=acOf[D.ac[i]],v=D.v[i],t=v.reduce((x,y)=>x+y,0);
-  el.innerHTML=`<h2>${nameOf(i)}</h2><p class="soft">Booth ${D.no[i]}, ${a.name} (${cap(a.d)})${names?', in '+esc(names.lbs[names.lb[i]]):''}. Position: ${placeText[D.q[i]]}.</p>`+
-   tbl([...F,'Others','Total','Ahead'],[[...v.map(x=>`${num(x)} (${t?(100*x/t).toFixed(0):0}%)`),num(t),lead(v)]],[5])+
-   tbl(['Map','Seat it falls in','Reserved','Seat result, 2026'],M.map((m,p)=>{const s=m.seats[D.seat[p][i]];return [m.map,sw(PAL[s.col])+s.label+(D.u[i]>>p&1?' <span class="soft">(not certain)</span>':''),s.res||'–',lead(s.v)]}),[0,1,3])}
+  el.innerHTML=`<h2>${nameOf(i)}</h2><p class="soft">${L('Booth','ബൂത്ത്')} ${D.no[i]}, ${seatName(a.name)} (${cap(a.d)})${names?(b=>L(', in '+b,', '+b))(esc(body(names.lbs[names.lb[i]]))):''}. ${L('Position','സ്ഥാനം')}: ${placeText(D.q[i])}.</p>`+
+   tbl([...fronts(),...L(['Others','Total','Ahead'],['മറ്റുള്ളവർ','ആകെ','മുന്നിൽ'])],[[...v.map(x=>`${num(x)} (${t?(100*x/t).toFixed(0):0}%)`),num(t),lead(v)]],[5])+
+   tbl(L(['Map','Seat it falls in','Reserved','Seat result, 2026'],['ഭൂപടം','ഉൾപ്പെടുന്ന സീറ്റ്','സംവരണം','സീറ്റിന്റെ ഫലം, 2026']),M.map((m,p)=>{const s=m.seats[D.seat[p][i]];return [mapName(p),sw(PAL[s.col])+label(s.label)+(D.u[i]>>p&1?` <span class="soft">(${L('not certain','ഉറപ്പില്ല')})</span>`:''),s.res?resName(s.res):'–',lead(s.v)]}),[0,1,3])}
  else if(sel.mode==='seat'&&f){const s=M[sel.map].seats[sel.seat],idx=list(f),t=s.v.reduce((x,y)=>x+y,0);
-  el.innerHTML=`<h2>${s.label}${s.res?' ('+s.res+')':''}</h2><p class="soft">${M[sel.map].map} map, ${cap(s.d)} district, ${s.n} polling stations. Pink on its own map; on the others, the same stations take the colour of the seat they fall in.</p>`+
+  el.innerHTML=`<h2>${label(s.label)}${s.res?' ('+resName(s.res)+')':''}</h2><p class="soft">${L(`${M[sel.map].map} map, ${cap(s.d)} district, ${s.n} polling stations. Pink on its own map; on the others, the same stations take the colour of the seat they fall in.`,`ഭൂപടം: ${mapName(sel.map)}. ${cap(s.d)} ജില്ല, ${s.n} പോളിങ് ബൂത്തുകൾ. ഈ സീറ്റിന്റെ സ്വന്തം ഭൂപടത്തിൽ പിങ്ക് നിറം; മറ്റു ഭൂപടങ്ങളിൽ ഇതേ ബൂത്തുകൾക്ക് അവ ഉൾപ്പെടുന്ന സീറ്റിന്റെ നിറം.`)}</p>`+
    (()=>{const b=[0,0,0,0];idx.forEach(i=>D.v[i].forEach((x,k)=>b[k]+=x));const bt=b.reduce((x,y)=>x+y,0),top=v=>v.indexOf(Math.max(...v.slice(0,3)));
     const row=(n,v,t)=>[n,...v.map(x=>(100*x/t).toFixed(1)+'%'),num(t),lead(v)],gap=Math.abs(bt/t-1);
-    return tbl(['2026 votes',...F,'Others','Total','Result'],[row('Main page estimate',s.v,t),row('Adding up these stations',b,bt)],[0,6])+
-     (top(b)!==top(s.v)||gap>.1?`<p><b>Uncertain:</b> the two counts ${top(b)!==top(s.v)?'give different winners':'differ by '+Math.round(100*gap)+'% in total votes'}. ${s.units.some(u=>u[2]<u[3])?'This seat has part of a town cut into wards, where it is not known exactly which voters each station serves.':'The seat is nearly tied, and only the main page estimate includes postal votes.'}</p>`:'')})()+
-   `<p><b>Made from today's:</b> ${s.org.map(o=>o[0]+' '+o[1]+'%').join(', ')} <span class="soft">(share of this seat's people)</span></p>`+
-   `<p><b>Stations by local body:</b> ${s.units.map(u=>`${u[0]}${u[1]==='Grama Panchayat'?'':' ('+u[1].toLowerCase()+')'} ${u[2]}${u[2]<u[3]?' of '+u[3]:''}`).join(', ')}</p>`+
-   `<details><summary>The same stations on the other maps</summary>${splits(idx,sel.map)}</details>`}
+    return tbl([L('2026 votes','2026ലെ വോട്ട്'),...fronts(),...L(['Others','Total','Result'],['മറ്റുള്ളവർ','ആകെ','ഫലം'])],[row(L('Main page estimate','പ്രധാന പേജിലെ കണക്ക്'),s.v,t),row(L('Adding up these stations','ഈ ബൂത്തുകൾ കൂട്ടിയാൽ'),b,bt)],[0,6])+
+     (top(b)!==top(s.v)||gap>.1?`<p><b>${L('Uncertain:','ഉറപ്പില്ല:')}</b> ${top(b)!==top(s.v)?L('the two counts give different winners','രണ്ടു കണക്കിലും ജയിക്കുന്നത് വെവ്വേറെ മുന്നണിയാണ്'):L(`the two counts differ by ${Math.round(100*gap)}% in total votes`,`രണ്ടു കണക്കിലെയും ആകെ വോട്ടിൽ ${Math.round(100*gap)}% വ്യത്യാസമുണ്ട്`)}. ${s.units.some(u=>u[2]<u[3])?L('This seat has part of a town cut into wards, where it is not known exactly which voters each station serves.','വാർഡുകളായി വിഭജിച്ച ഒരു പട്ടണത്തിന്റെ ഭാഗം ഈ സീറ്റിലുണ്ട്; അവിടെ ഓരോ ബൂത്തിലും വോട്ടു ചെയ്യുന്നത് ഏതു വോട്ടർമാരാണെന്ന് കൃത്യമായി അറിയില്ല.'):L('The seat is nearly tied, and only the main page estimate includes postal votes.','ഈ സീറ്റിൽ ഏതാണ്ട് ഒപ്പത്തിനൊപ്പമാണ്; പ്രധാന പേജിലെ കണക്കിൽ മാത്രമേ തപാൽ വോട്ടുള്ളൂ.')}</p>`:'')})()+
+   `<p><b>${L("Made from today's:",'ഇന്നത്തെ ഏതു മണ്ഡലങ്ങളിൽ നിന്ന്:')}</b> ${s.org.map(o=>seatName(o[0])+' '+o[1]+'%').join(', ')} <span class="soft">${L("(share of this seat's people)",'(ഈ സീറ്റിലെ ജനങ്ങളുടെ പങ്ക്)')}</span></p>`+
+   `<p><b>${L('Stations by local body:','തദ്ദേശ സ്ഥാപനം തിരിച്ച് ബൂത്തുകൾ:')}</b> ${s.units.map(u=>`${body(u[0])}${u[1]==='Grama Panchayat'?'':' ('+L(u[1].toLowerCase(),{Municipality:'നഗരസഭ',Corporation:'കോർപ്പറേഷൻ'}[u[1]])+')'} ${u[2]<u[3]?L(`${u[2]} of ${u[3]}`,`${u[3]}ൽ ${u[2]}`):u[2]}`).join(', ')}</p>`+
+   `<details><summary>${L('The same stations on the other maps','ഇതേ ബൂത്തുകൾ മറ്റു ഭൂപടങ്ങളിൽ')}</summary>${splits(idx,sel.map)}</details>`}
  else if(sel.mode==='ac'&&f){const a=acOf[sel.ac],idx=list(f);
-  el.innerHTML=`<h2>${a.name}${a.res?' ('+a.res+')':''}, today</h2><p class="soft">${cap(a.d)} district, ${idx.length} polling stations. Where they go:</p>`+splits(idx,-1)}
- else el.textContent='Nothing selected. Search for a polling station, pick a seat, or click a dot.'}
+  el.innerHTML=`<h2>${seatName(a.name)}${a.res?' ('+resName(a.res)+')':''}, ${L('today','ഇന്ന്')}</h2><p class="soft">${L(`${cap(a.d)} district, ${idx.length} polling stations. Where they go:`,`${cap(a.d)} ജില്ല, ${idx.length} പോളിങ് ബൂത്തുകൾ. അവ പോകുന്നത്:`)}</p>`+splits(idx,-1)}
+ else el.textContent=L('Nothing selected. Search for a polling station, pick a seat, or click a dot.','ഒന്നും തിരഞ്ഞെടുത്തിട്ടില്ല. ഒരു പോളിങ് ബൂത്ത് തിരയുകയോ സീറ്റ് തിരഞ്ഞെടുക്കുകയോ ഒരു പുള്ളിയിൽ തൊടുകയോ ചെയ്യുക.')}
 
 function refresh(){const f=chosen();fit(f?list(f):sel.mode==='station'&&sel.i>=0?[sel.i]:null,sel.mode==='station'&&sel.i>=0?12:0);info();draw()}
 function mode(m){sel.mode=m;document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
  ['station','seat','ac'].forEach(k=>$('p-'+k).hidden=k!==m)}
 function show(p){[...$('ptabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===p));panels.forEach((x,j)=>x.classList.toggle('on',j===p));layout()}
 function pickSeat(){sel.map=+$('smap').value;sel.seat=+$('sseat').value;show(sel.map);refresh()}
-function fillSeats(){const by={};M[+$('smap').value].seats.forEach((s,i)=>(by[s.d]=by[s.d]||[]).push(`<option value="${i}">${s.label}</option>`));
+function fillSeats(){const by={};M[+$('smap').value].seats.forEach((s,i)=>(by[s.d]=by[s.d]||[]).push(`<option value="${i}">${label(s.label)}</option>`));
  $('sseat').innerHTML=Object.keys(by).map(d=>`<optgroup label="${cap(d)}">${by[d].join('')}</optgroup>`).join('')}
 async function pickStation(i,zoom){sel.i=i;mode('station');zoom?refresh():(info(),draw());if(!names&&await loadNames()&&sel.i===i)info()}
 
-$('smap').innerHTML=M.map((m,p)=>`<option value="${p}">${m.map}</option>`).join('');fillSeats();
-{const by={};D.acs.forEach(a=>(by[a.d]=by[a.d]||[]).push(`<option value="${a.id}">${a.id}. ${a.name}</option>`));
- $('sac').innerHTML=Object.keys(by).map(d=>`<optgroup label="${cap(d)}">${by[d].join('')}</optgroup>`).join('')}
+const fixed=[...document.querySelectorAll('[data-t]')].map(e=>[e,e.innerHTML]),enTitle=document.title;
+function labels(){const keep=['smap','sseat','sac'].map(k=>$(k).value);
+ document.documentElement.lang=lang;document.title=L(enTitle,ML?.title);
+ for(const [e,en] of fixed)e.innerHTML=L(en,ML?.text[e.dataset.t]);
+ document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+ $('back').href=(location.protocol==='file:'||location.hostname==='localhost'?'draft-map.html':'./')+'?lang='+lang;
+ $('q').placeholder=L('Part of a school, place or seat name','സ്കൂളിന്റെ പേര് (ഇംഗ്ലീഷിൽ), സ്ഥലം, മണ്ഡലം');
+ const aria=(e,en,ml)=>e.setAttribute('aria-label',L(en,ml));
+ aria($('q'),'Search polling stations','പോളിങ് ബൂത്ത് തിരയുക');aria($('smap'),'Map','ഭൂപടം');aria($('sseat'),'New seat','പുതിയ സീറ്റ്');aria($('sac'),"Today's seat",'ഇന്നത്തെ മണ്ഡലം');
+ aria($('zin'),'Zoom in','വലുതാക്കുക');aria($('zout'),'Zoom out','ചെറുതാക്കുക');aria($('ptabs'),'Map shown','കാണിക്കുന്ന ഭൂപടം');
+ aria(document.querySelector('.bar'),'What to look up','എന്തു തിരയണം');
+ panels.forEach((x,p)=>{x.querySelector('h2').textContent=$('ptabs').children[p].textContent=mapName(p);aria(cvs[p],M[p].map+' map of polling stations','പോളിങ് ബൂത്തുകളുടെ ഭൂപടം: '+mapName(p))});
+ $('smap').innerHTML=M.map((m,p)=>`<option value="${p}">${mapName(p)}</option>`).join('');if(keep[0])$('smap').value=keep[0];
+ fillSeats();if(keep[1])$('sseat').value=keep[1];
+ const by={};D.acs.forEach(a=>(by[a.d]=by[a.d]||[]).push(`<option value="${a.id}">${a.id}. ${seatName(a.name)}</option>`));
+ $('sac').innerHTML=Object.keys(by).map(d=>`<optgroup label="${cap(d)}">${by[d].join('')}</optgroup>`).join('');if(keep[2])$('sac').value=keep[2]}
+labels();
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;try{localStorage.setItem('rkl-lang',lang)}catch(e){}
+ labels();info();layout();if($('results').innerHTML)$('q').oninput()});
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode(b.dataset.m);if(b.dataset.m==='seat')pickSeat();else if(b.dataset.m==='ac'){sel.ac=+$('sac').value;refresh()}else refresh()});
 $('smap').onchange=()=>{fillSeats();pickSeat()};$('sseat').onchange=pickSeat;$('sac').onchange=()=>{sel.ac=+$('sac').value;refresh()};
 $('ptabs').onclick=e=>{if(e.target.dataset.p)show(+e.target.dataset.p)};
@@ -163,14 +193,15 @@ $('fade').onchange=draw;$('zall').onclick=()=>{fit();draw()};
 $('clear').onclick=()=>{sel.i=sel.seat=sel.ac=-1;$('q').value='';$('results').innerHTML='';mode('station');refresh()};
 const zoom=k=>{view.z=Math.max(1,Math.min(80,view.z*k));later()};$('zin').onclick=()=>zoom(1.6);$('zout').onclick=()=>zoom(1/1.6);
 
+const typed=()=>$('q').value.trim().toLowerCase().replace(/([നരലളണ])്\u200d/g,(_,c)=>({'ന':'ൻ','ര':'ർ','ല':'ൽ','ള':'ൾ','ണ':'ൺ'})[c]);
 let timer=0;$('q').oninput=()=>{clearTimeout(timer);timer=setTimeout(async()=>{
- const text=$('q').value.trim().toLowerCase(),ul=$('results');if(text.length<3){ul.innerHTML='';return}
- if(!names)ul.innerHTML='<li><span>Loading names…</span></li>';
- if(!await loadNames()){ul.innerHTML='<li><span>Could not load the station names. Check the connection and type again.</span></li>';return}
- if($('q').value.trim().toLowerCase()!==text)return;
+ const text=typed(),ul=$('results');if(text.length<3){ul.innerHTML='';return}
+ if(!names)ul.innerHTML='<li><span>'+L('Loading names…','പേരുകൾ എടുക്കുന്നു…')+'</span></li>';
+ if(!await loadNames()){ul.innerHTML='<li><span>'+L('Could not load the station names. Check the connection and type again.','ബൂത്തുകളുടെ പേരുകൾ ലഭ്യമാക്കാനായില്ല. ഇന്റർനെറ്റ് നോക്കി വീണ്ടും ടൈപ്പ് ചെയ്യുക.')+'</span></li>';return}
+ if(typed()!==text)return;
  const w=text.split(/\s+/),out=[];let n=0;
- for(let i=0;i<N;i++){const t=(names.name[i]+' '+names.lbs[names.lb[i]]+' '+acOf[D.ac[i]].name).toLowerCase();if(w.every(x=>t.includes(x))&&n++<60)out.push(i)}
- ul.innerHTML=n?(n>60?`<li><span class="soft">${num(n)} matches; the first 60 are shown. Add a word to narrow it.</span></li>`:'')+out.map(i=>`<li><button data-i="${i}">${nameOf(i)} <span class="soft">Booth ${D.no[i]}, ${acOf[D.ac[i]].name}</span></button></li>`).join(''):'<li><span>No station matches. Try a shorter part of the name.</span></li>'},200)};
+ for(let i=0;i<N;i++){const lb=names.lbs[names.lb[i]],ac=acOf[D.ac[i]].name,t=(names.name[i]+' '+lb+' '+ac+(ML?' '+ML.body[lb]+' '+ML.seat[ac]:'')).toLowerCase();if(w.every(x=>t.includes(x))&&n++<60)out.push(i)}
+ ul.innerHTML=n?(n>60?`<li><span class="soft">${L(`${num(n)} matches; the first 60 are shown. Add a word to narrow it.`,`${num(n)} എണ്ണം കിട്ടി; ആദ്യത്തെ 60 കാണിക്കുന്നു. ചുരുക്കാൻ ഒരു വാക്കു കൂടി ചേർക്കുക.`)}</span></li>`:'')+out.map(i=>`<li><button data-i="${i}">${nameOf(i)} <span class="soft">${L('Booth','ബൂത്ത്')} ${D.no[i]}, ${seatName(acOf[D.ac[i]].name)}</span></button></li>`).join(''):'<li><span>'+L('No station matches. Try a shorter part of the name.','ഒരു ബൂത്തും കിട്ടിയില്ല. പേരിന്റെ ചെറിയൊരു ഭാഗം ടൈപ്പ് ചെയ്തു നോക്കുക.')+'</span></li>'},200)};
 $('results').onclick=e=>{const b=e.target.closest('[data-i]');if(b){$('results').innerHTML='';pickStation(+b.dataset.i,true)}};
 
 // hover, drag, pinch, wheel
@@ -188,7 +219,7 @@ cvs.forEach((c,p)=>{const at=e=>{const r=c.getBoundingClientRect();return [e.cli
    return}
   const i=near(p,...at(e)),t=$('tip');if(i<0){t.hidden=true;return}
   if(!names)loadNames();
-  t.innerHTML=`<b>${nameOf(i)}</b><br>Booth ${D.no[i]}, ${acOf[D.ac[i]].name}<br>${M[p].map}: ${M[p].seats[D.seat[p][i]].label}`;
+  t.innerHTML=`<b>${nameOf(i)}</b><br>${L('Booth','ബൂത്ത്')} ${D.no[i]}, ${seatName(acOf[D.ac[i]].name)}<br>${mapName(p)}: ${label(M[p].seats[D.seat[p][i]].label)}`;
   t.style.left=Math.min(innerWidth-270,e.clientX+12)+'px';t.style.top=e.clientY+14+'px';t.hidden=false};
  c.onpointerup=e=>{const tap=pts.size===1&&moved<6;pts.delete(e.pointerId);gap=0;if(tap){const i=near(p,...at(e));if(i>=0)pickStation(i,false)}};
  c.onpointercancel=e=>{pts.delete(e.pointerId);gap=0};c.onpointerleave=()=>{$('tip').hidden=true};
